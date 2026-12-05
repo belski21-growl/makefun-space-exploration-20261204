@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ECHOES OF NYX: MARS FRONTIER</title>
+<link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+<div id="app" aria-hidden="true"></div>
+
+<div id="boot" class="boot">
+  <div class="boot-inner">
+    <div class="boot-title">ECHOES OF NYX</div>
+    <div class="boot-sub">MARS FRONTIER</div>
+    <div class="boot-bar"><span></span></div>
+    <div id="boot-msg" class="boot-msg">Initializing expedition systems</div>
+  </div>
+</div>
+
+<div id="fallback" class="fallback" hidden>
+  <div class="fallback-panel">
+    <div class="fallback-title">GRAPHICS SUPPORT REQUIRED</div>
+    <p>This expedition runs on WebGL 2. Your browser did not provide a WebGL 2 context.</p>
+    <p>Enable hardware acceleration, update your browser, then reload this page.</p>
+  </div>
+</div>
+
+<div id="ui"></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
