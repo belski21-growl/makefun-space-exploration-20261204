@@ -11,7 +11,7 @@ const TYPES = {
   energy: ['Energy Cells', 'Energy cells', 'Charged cells for suit and gear.', C.missionCyan],
   research: ['Research Samples', 'Research samples', 'Samples for progression.', C.softGreen],
 };
-const KEY_TYPE = { c0: 'iron', c1: 'titanium', c2: 'rare', c3: 'ice', c4: 'energy', c5: 'research', c6: 'iron', c7: 'titanium', b0: 'rare', b1: 'ice', b2: 'research' };
+const KEY_TYPE = { c0: 'iron', c1: 'titanium', c2: 'rare', c3: 'ice', c4: 'energy', c5: 'research', c6: 'iron', c7: 'titanium', b0: 'rare', b1: 'ice', b2: 'research', c8: 'ice', c9: 'ice', c10: 'ice', c11: 'titanium', c12: 'rare', c13: 'research' };
 const ORDER = ['iron', 'titanium', 'rare', 'ice', 'energy', 'research'];
 const SCAN_R = 25, SCAN_CD = 3, MARK_T = 6, CHARGES = 3;
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
@@ -24,14 +24,16 @@ function el(tag, cls, parent, text) {
   return e;
 }
 
-export function createSystems({ scene, sampleHeight, regionAt, interaction, getPlayerPos, isDriving, deposits, log, scanGate, scanR, sfx }) {
+export function createSystems({ scene, sampleHeight, regionAt, interaction, getPlayerPos, isDriving, deposits, log, scanGate, scanR, sfx, onAnomaly }) {
   const ui = document.getElementById('ui');
   const say = typeof log === 'function' ? log : () => {};
   const inv = { iron: 0, titanium: 0, rare: 0, ice: 0, energy: 0, research: 0 };
   const types = new Set();
   const byKey = {};
-  let mission = 'M01', m01done = false, m02done = false;
-  let now = 0, lastScan = -99, pulseT = -1, markLeft = 0, cdShown = '', logEmpty = true;
+  let mission = 'M01', m01done = false, m02done = false, m03done = false, m04done = false;
+  let frostIce = 0, craterReached = false, curRegion = '';
+  const onAnom = typeof onAnomaly === 'function' ? onAnomaly : () => {};
+  let now = 0, lastScan = -99, pulseT = -1, markLeft = 0, cdShown = '', logEmpty = true, dirT = 0;
 
   const resPanel = el('div', 'sys-panel sys-res', ui);
   el('div', 'sys-title', resPanel, 'RESOURCES');
@@ -55,6 +57,16 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
   const misTitle = el('div', 'sys-title', misPanel, 'M01 FIRST FOOTPRINT');
   const misObj = el('div', 'sys-obj', misPanel, 'Collect 3 samples from nearby deposits.');
   const misProg = el('div', 'sys-prog', misPanel, '0/3 SAMPLES');
+
+  const expPanel = el('div', 'sys-panel sys-exp', ui);
+  el('div', 'sys-title', expPanel, 'EXPEDITION STATUS');
+  const expRegion = el('div', 'sys-line', expPanel, 'REGION: ARES LANDING SITE');
+  const expProg = el('div', 'sys-line dim', expPanel, 'M01 - 0/3 SAMPLES');
+  const dirLine = el('div', 'sys-line dim', expPanel, '');
+
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 40, 8), new THREE.MeshBasicMaterial({ color: C.missionCyan, transparent: true, opacity: 0.28, depthWrite: false }));
+  beacon.visible = false;
+  scene.add(beacon);
 
   const logPanel = el('div', 'sys-panel sys-log', ui);
   logPanel.hidden = true;
@@ -96,15 +108,55 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
       misTitle.textContent = 'M01 FIRST FOOTPRINT';
       misObj.textContent = 'Collect 3 samples from nearby deposits.';
       misProg.textContent = totalSamples() + '/3 SAMPLES';
-    } else if (!m02done) {
+    } else if (mission === 'M02') {
       misTitle.textContent = 'M02 RESOURCE SURVEY';
       misObj.textContent = 'Collect 3 different resource types.';
       misProg.textContent = types.size + '/3 TYPES';
+    } else if (mission === 'M03') {
+      misTitle.textContent = 'M03 THE FROST BASIN';
+      misObj.textContent = 'Collect 3 Ice from Frost Basin deposits.';
+      misProg.textContent = frostIce + '/3 ICE';
+    } else if (mission === 'M04') {
+      misTitle.textContent = 'M04 SIGNAL FROM BELOW';
+      misObj.textContent = craterReached ? 'Scan the anomaly in Echo Crater (F).' : 'Reach Echo Crater and find the signal source.';
+      misProg.textContent = craterReached ? 'SCAN THE ANOMALY' : 'EN ROUTE';
     } else {
-      misTitle.textContent = 'M02 RESOURCE SURVEY';
-      misObj.textContent = 'Survey complete. Await further orders.';
+      misTitle.textContent = 'M04 SIGNAL FROM BELOW';
+      misObj.textContent = 'Anomaly investigated. Expedition complete.';
       misProg.textContent = 'COMPLETE';
     }
+    expProg.textContent = misTitle.textContent.split(' ')[0] + ' - ' + misProg.textContent;
+    renderDir();
+  }
+
+  function nearest(type, region) {
+    const p = getPlayerPos();
+    let best = null, bd = Infinity;
+    for (const k in byKey) {
+      const st = byKey[k];
+      if (st.charges <= 0) continue;
+      if (type && st.type !== type) continue;
+      if (region && regionAt(st.x, st.z) !== region) continue;
+      const d = Math.hypot(st.x - p.x, st.z - p.z);
+      if (d < bd) { bd = d; best = st; }
+    }
+    return best ? { x: best.x, z: best.z, name: TYPES[best.type][0].toUpperCase() + ' DEPOSIT', d: bd } : null;
+  }
+  function renderDir() {
+    let t = null;
+    if (mission === 'M03') t = nearest('ice', 'frost');
+    else if (mission === 'M04') t = craterReached ? null : { x: -30, z: -196, name: 'ECHO CRATER ANOMALY', d: 0 };
+    else if (mission !== 'DONE') t = nearest(null, null);
+    if (!t) {
+      beacon.visible = false;
+      dirLine.textContent = mission === 'M04' ? 'TARGET: ANOMALY HERE - SCAN (F)' : '';
+      return;
+    }
+    const p = getPlayerPos();
+    const d = t.d || Math.hypot(t.x - p.x, t.z - p.z);
+    dirLine.textContent = 'TARGET: ' + t.name + ' ' + d.toFixed(0) + ' m ' + compass(t.x - p.x, t.z - p.z);
+    beacon.visible = d > 15;
+    beacon.position.set(t.x, sampleHeight(t.x, t.z) + 20, t.z);
   }
 
   function logEntry(st) {
@@ -141,8 +193,21 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
     }
     if (m01done && !m02done && types.size >= 3) {
       m02done = true;
+      mission = 'M03';
       say('M02 step complete.');
       if (sfx) sfx('discovery');
+      say('M03 THE FROST BASIN active: travel to the ice region and collect 3 Ice.');
+    }
+    if (mission === 'M03' && st.type === 'ice' && regionAt(st.x, st.z) === 'frost') {
+      frostIce += 1;
+      if (frostIce === 1) say('Frost Basin ice found. Recorded in the Discovery Log.');
+      if (frostIce >= 3 && !m03done) {
+        m03done = true;
+        mission = 'M04';
+        say('M03 step complete.');
+        if (sfx) sfx('discovery');
+        say('M04 SIGNAL FROM BELOW active: reach Echo Crater and investigate the signal.');
+      }
     }
     renderMission();
     return true;
@@ -191,6 +256,15 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
       say('SCAN: no signal in range');
       if (sfx) sfx('scan', '');
     }
+    if (mission === 'M04' && craterReached && regionAt(p.x, p.z) === 'crater') {
+      m04done = true;
+      mission = 'DONE';
+      say('M04 step complete. Anomaly investigated.');
+      if (sfx) sfx('discovery');
+      say('The signal stops. Something was here.');
+      onAnom();
+      renderMission();
+    }
   }
 
   function update(dt, time) {
@@ -211,6 +285,22 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
     const cd = Math.max(0, SCAN_CD - (now - lastScan));
     const txt = cd > 0 ? 'COOLDOWN ' + cd.toFixed(0) + 's' : 'READY';
     if (txt !== cdShown) { cdShown = txt; scanState.textContent = txt; }
+    dirT += dt;
+    if (dirT > 0.3) { dirT = 0; renderDir(); }
+    const p = getPlayerPos();
+    if (p) {
+      const r = regionAt(p.x, p.z);
+      if (r !== curRegion) {
+        curRegion = r;
+        expRegion.textContent = 'REGION: ' + (REGIONS[r] || REGIONS.ares).name;
+        if (mission === 'M04' && r === 'crater' && !craterReached) {
+          craterReached = true;
+          say('Reached Echo Crater. The signal is strong here. Scan the anomaly (F).');
+          if (sfx) sfx('discovery');
+          renderMission();
+        }
+      }
+    }
   }
 
   window.addEventListener('keydown', (e) => {

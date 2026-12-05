@@ -21,7 +21,7 @@ export function createSurvival(o) {
   const inv = o.systems.inventory;
   let oxy = 100, nrg = 100, integ = 100, over = false, mode = 'menu';
   let nextStorm = STORM_FIRST, stormUntil = 0, warned = false, storm = false;
-  let w30 = false, w15 = false, wDry = false, drainMul = 1, nowT = 0;
+  let w30 = false, w15 = false, wDry = false, drainMul = 1, nowT = 0, upScan = 0, upSuit = 0;
   const ui = document.getElementById('ui');
 
   const vit = el('div', 'sys-panel sys-vital', ui);
@@ -34,6 +34,24 @@ export function createSurvival(o) {
     const val = el('span', 'vit-val', head, '100%');
     const bar = el('div', 'vit-bar', row);
     meters[k] = { val, fill: el('div', 'vit-fill', bar), last: -1 };
+  }
+  const upg = el('div', 'sys-panel sys-upg', ui);
+  upg.hidden = true;
+  el('div', 'sys-title', upg, 'WORKSHOP UPGRADES [U]');
+  const upgL1 = el('div', 'sys-line', upg, '');
+  const upgL2 = el('div', 'sys-line', upg, '');
+  el('div', 'sys-line dim', upg, 'Press 1 or 2 to buy. U to close.');
+  function renderUpg() {
+    upgL1.textContent = '1 Scanner Mk2 (3 Titanium): scan 25 m to 40 m. ' + (upScan ? 'OWNED' : 'NOT OWNED');
+    upgL2.textContent = '2 Suit Mk2 (3 Iron): oxygen drains 30% slower. ' + (upSuit ? 'OWNED' : 'NOT OWNED');
+  }
+  function buyUpg(n) {
+    if (n === 1 && !upScan && inv.titanium >= 3) { inv.titanium -= 3; upScan = 1; say('Scanner Mk2 installed. Scan range is now 40 m.'); }
+    else if (n === 2 && !upSuit && inv.iron >= 3) { inv.iron -= 3; upSuit = 1; drainMul = 0.7; say('Suit Mk2 installed. Oxygen drains 30% slower.'); }
+    else { say('Cannot buy that upgrade. Check minerals or ownership.'); return; }
+    o.systems.refresh();
+    sfx('discovery');
+    renderUpg();
   }
   const banner = el('div', 'sys-panel storm', ui);
   banner.hidden = true;
@@ -49,7 +67,7 @@ export function createSurvival(o) {
 
   const overlay = document.createElement('div');
   overlay.className = 'mn';
-  overlay.innerHTML = '<div class="mn-card" id="mn-menu"><div class="mn-title">ECHOES OF NYX</div><div class="mn-sub">MARS FRONTIER</div><div class="mn-tag">EXPLORE THE UNKNOWN. BUILD THE FUTURE. SURVIVE THE FRONTIER.</div><button class="mn-btn" id="mn-start">START EXPEDITION</button><button class="mn-btn mn-ghost" id="mn-how">HOW TO PLAY</button><div class="mn-how" id="mn-howto" hidden>WASD Move - Mouse drag rotate - Wheel zoom<br>E Interact - F Scanner - R Rover - Shift Sprint<br>C Use Energy Cell - L Discovery Log - Esc Pause<br>Watch oxygen, suit energy and suit integrity.</div></div>'
+  overlay.innerHTML = '<div class="mn-card" id="mn-menu"><div class="mn-title">ECHOES OF NYX</div><div class="mn-sub">MARS FRONTIER</div><div class="mn-tag">EXPLORE THE UNKNOWN. BUILD THE FUTURE. SURVIVE THE FRONTIER.</div><div class="mn-story">YEAR 2049. You are an astronaut of the Mars Frontier Expedition.<br>A strange signal rises from beneath Echo Crater.<br>Survey the regions, gather resources, and find what is calling.</div><button class="mn-btn" id="mn-start">START EXPEDITION</button><button class="mn-btn mn-ghost" id="mn-how">HOW TO PLAY</button><div class="mn-how" id="mn-howto" hidden>WASD Move - Mouse drag rotate - Wheel zoom<br>E Interact - F Scanner - R Rover - Shift Sprint<br>C Use Energy Cell - L Discovery Log - U Upgrades - Esc Pause<br>Watch oxygen, suit energy and suit integrity.</div></div>'
     + '<div class="mn-card" id="mn-pause" hidden><div class="mn-title">PAUSED</div><div class="mn-tag">EXPEDITION ON HOLD</div><button class="mn-btn" id="mn-resume">RESUME</button><button class="mn-btn mn-ghost" id="mn-restart">RESTART</button><button class="mn-btn mn-ghost" id="mn-quit">MAIN MENU</button></div>'
     + '<div class="mn-card" id="mn-over" hidden><div class="mn-title">EXPEDITION FAILED</div><div class="mn-cause" id="mn-cause"></div><button class="mn-btn" id="mn-again">RESTART EXPEDITION</button><button class="mn-btn mn-ghost" id="mn-over-menu">MAIN MENU</button></div>';
   document.body.appendChild(overlay);
@@ -240,11 +258,15 @@ export function createSurvival(o) {
       if (mode === 'playing') pause();
       else if (mode === 'paused') resume();
     } else if (e.code === 'KeyC') useCell();
+    else if (e.code === 'KeyU' && mode === 'playing') { upg.hidden = !upg.hidden; if (!upg.hidden) renderUpg(); sfx('ui'); }
+    else if (e.code === 'Digit1' && !upg.hidden) buyUpg(1);
+    else if (e.code === 'Digit2' && !upg.hidden) buyUpg(2);
   });
 
+  const scanR = () => (storm ? 12.5 : 25) * (1 + 0.6 * upScan);
   if (o.scanHooks) {
     o.scanHooks.tryScan = tryScan;
-    o.scanHooks.scanRadius = () => (storm ? 12.5 : 25);
+    o.scanHooks.scanRadius = scanR;
   }
   renderMeters();
   let auto = false;
@@ -254,11 +276,12 @@ export function createSurvival(o) {
 
   return {
     update, tryScan,
-    scanRadius: () => (storm ? 12.5 : 25),
+    scanRadius: scanR,
     get oxy() { return oxy; },
     get energy() { return nrg; },
     get integrity() { return integ; },
     get stormActive() { return storm; },
+    get upgrades() { return { scan: upScan, suit: upSuit }; },
     get mode() { return mode; },
     start, pause, resume, restart, toMenu,
     debug: {
@@ -268,7 +291,7 @@ export function createSurvival(o) {
       setDrain(m) { drainMul = m; },
       stormIn(s) { nextStorm = nowT + s; warned = false; },
       endStorm() { stormUntil = nowT; },
-      state() { return { oxy, nrg, integ, storm, nextStorm, time: nowT, mode }; },
+      state() { return { oxy, nrg, integ, storm, nextStorm, time: nowT, mode, drain: drainMul }; },
     },
   };
 }

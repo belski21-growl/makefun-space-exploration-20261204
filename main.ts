@@ -26,9 +26,9 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const REQUIRED_FILES = [
   'game/index.html',
   'screenshots/1-habitat.jpg',
-  'screenshots/2-play.jpg',
-  'screenshots/3-robot.jpg',
-  'screenshots/5-verify.jpg',
+  'screenshots/6-frost.jpg',
+  'screenshots/7b-ufo.jpg',
+  'screenshots/9-hud.jpg',
 ];
 
 // Checks the files the hand-in needs are present before buildDossier runs:

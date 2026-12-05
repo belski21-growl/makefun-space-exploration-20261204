@@ -22,6 +22,12 @@ export const CLUSTERS = [
   { x: 75, z: 55, n: 3, spread: 9 },
   { x: -30, z: -55, n: 3, spread: 8 },
   { x: 30, z: 65, n: 3, spread: 8 },
+  { x: -150, z: 100, n: 3, spread: 8 },
+  { x: -172, z: 118, n: 3, spread: 8 },
+  { x: -138, z: 128, n: 3, spread: 8 },
+  { x: 150, z: -130, n: 3, spread: 9 },
+  { x: 128, z: -152, n: 3, spread: 8 },
+  { x: -30, z: -196, n: 3, spread: 8 },
 ];
 
 export const BIG_ROCKS = [

@@ -2,7 +2,7 @@
 // System 15: procedural audio, WebAudio only, no audio files, no copyrighted SFX.
 export function createAudio(log) {
   const say = typeof log === 'function' ? log : () => {};
-  let ctx = null, master = null, windG = null, windF = null, engOsc = null, engG = null;
+  let ctx = null, master = null, windG = null, windF = null, engOsc = null, engG = null, musG = null;
   let muted = false, on = false, stepAcc = 0, stepAlt = false, evCount = 0, steps = 0;
   const ui = document.getElementById('ui');
   const chip = document.createElement('div');
@@ -52,6 +52,13 @@ export function createAudio(log) {
       const engF = ctx.createBiquadFilter(); engF.type = 'lowpass'; engF.frequency.value = 260;
       engG = ctx.createGain(); engG.gain.value = 0;
       engOsc.connect(engF); engF.connect(engG); engG.connect(master); engOsc.start();
+      musG = ctx.createGain(); musG.gain.value = 0.05;
+      const mF = ctx.createBiquadFilter(); mF.type = 'lowpass'; mF.frequency.value = 600;
+      for (const f of [110, 164.81, 220]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(mF); o.start(); }
+      mF.connect(musG); musG.connect(master);
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+      const lg = ctx.createGain(); lg.gain.value = 0.025;
+      lfo.connect(lg); lg.connect(musG.gain); lfo.start();
       on = true;
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     } catch (e) { ctx = null; }
@@ -119,6 +126,7 @@ export function createAudio(log) {
       return {
         on, muted, ctx: !!ctx, ctxState: ctx ? ctx.state : 'none',
         wind: windG ? +windG.gain.value.toFixed(3) : 0,
+        music: musG ? +musG.gain.value.toFixed(3) : 0,
         engine: engG ? +engG.gain.value.toFixed(3) : 0,
         engFreq: engOsc ? Math.round(engOsc.frequency.value) : 0, events: evCount, steps,
       };

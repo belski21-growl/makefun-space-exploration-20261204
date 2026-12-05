@@ -57,7 +57,7 @@ export function createInteraction({ scene, getPlayerPos, isDriving }) {
     logBody.textContent = '';
     for (let i = 0; i < logLines.length; i++) {
       const line = document.createElement('div');
-      line.className = 'ix-log-line';
+      line.className = logLines[i].startsWith('HIDDEN DISCOVERY') ? 'ix-log-line hid' : 'ix-log-line';
       line.textContent = logLines[i];
       logBody.appendChild(line);
     }

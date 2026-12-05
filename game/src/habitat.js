@@ -443,31 +443,22 @@ export function createHabitat(scene, sampleHeight, addCollider) {
 
   {
     const g = new THREE.Group();
-    const desk = box(2.4, 1.0, 0.9, mats.basaltMat, 0, 0.5, 0);
-    desk.rotation.y = 0.35;
-    g.add(desk);
-    const stand = box(0.15, 0.6, 0.15, mats.steel, 0, 1.3, -0.15);
-    stand.rotation.y = 0.35;
-    g.add(stand);
-    const screen = box(1.6, 1.0, 0.08, mats.glass, 0, 1.9, -0.15);
-    screen.rotation.y = 0.35;
-    screen.rotation.x = -0.15;
+    g.add(cyl(0.12, 0.16, 1.7, mats.steel, 0, 0.85, 0, 8));
+    g.add(cyl(0.5, 0.65, 0.25, mats.basaltMat, 0, 0.12, 0, 10));
+    const screen = box(1.5, 1.0, 0.08, mats.glass, 0, 1.95, -0.1);
+    screen.rotation.x = -0.5;
     g.add(screen);
-    const keys = box(1.8, 0.06, 0.5, mats.dark, 0, 1.03, 0.15);
-    keys.rotation.y = 0.35;
-    g.add(keys);
-    for (let k = 0; k < 5; k++) {
-      const key = box(0.24, 0.04, 0.3, mats.cyanLamp, -0.6 + k * 0.3, 1.07, 0.15);
-      key.rotation.y = 0.35;
-      g.add(key);
-    }
-    g.add(cyl(0.06, 0.06, 1.8, mats.steel, 1.4, 0.9, -0.6, 8));
-    g.add(cyl(0.08, 0.08, 0.3, mats.steel, 1.4, 1.85, -0.6, 8));
-    const dish = mesh(new THREE.SphereGeometry(0.6, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.4), mats.steel, 1.4, 1.95, -0.6);
+    g.add(box(1.5, 0.1, 0.5, mats.dark, 0, 1.42, 0.08));
+    g.add(box(0.2, 0.08, 0.06, mats.cyanLamp, -0.4, 1.48, 0.3));
+    g.add(box(0.2, 0.08, 0.06, mats.amberLamp, 0, 1.48, 0.3));
+    g.add(box(0.2, 0.08, 0.06, mats.greenLamp, 0.4, 1.48, 0.3));
+    g.add(cyl(0.05, 0.05, 2.6, mats.steel, 1.3, 1.3, -0.5, 6));
+    g.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), mats.cyanLamp, 1.3, 2.65, -0.5));
+    const dish = mesh(new THREE.SphereGeometry(0.6, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.4), mats.steel, -1.3, 1.9, -0.5);
     dish.rotation.x = -0.6;
     g.add(dish);
-    g.add(mesh(new THREE.SphereGeometry(0.12, 8, 6), mats.cyanLamp, 1.4, 2.2, -0.35));
-    g.add(mesh(new THREE.SphereGeometry(0.1, 8, 6), mats.amberLamp, -1.05, 1.05, 0.3));
+    g.add(mesh(new THREE.SphereGeometry(0.12, 8, 6), mats.cyanLamp, -1.3, 2.15, -0.25));
+    g.rotation.y = 0.35;
     ground(g, sampleHeight, -6, 18);
     group.add(g);
     collide(-6, 18, 1.6);

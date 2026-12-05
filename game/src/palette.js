@@ -14,6 +14,15 @@ export const C = {
   hudDeepSpace: 0x101923,
   hudPanel: 0x182531,
   hudBorder: 0x344b5c,
+  iceWhite: 0xe9f2f4,
+  icePale: 0xbfe3ea,
+  darkRock: 0x241d1a,
+  dogeTan: 0xc9a06c,
+  dogeCream: 0xe8dcc8,
+  pepeGreen: 0x58b368,
+  pepeDark: 0x2f7a3e,
+  ufoSilver: 0xc8ccd2,
+  bandPale: 0xd9c9a3,
 };
 
 export const WORLD = {

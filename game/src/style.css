@@ -269,6 +269,7 @@ html, body {
   color: var(--text-primary);
   margin-bottom: 3px;
 }
+.ix-log-line.hid { color: var(--amber); }
 
 .ix-brief {
   position: absolute;
@@ -312,6 +313,9 @@ html, body {
 .sys-line.dim { color: var(--text-muted); }
 .sys-mission { top: 18px; left: 18px; width: 360px; padding: 10px 14px; }
 .sys-mission .sys-title { margin-bottom: 2px; }
+.sys-exp { left: 50%; top: 76px; transform: translateX(-50%); width: 320px; padding: 8px 14px; text-align: center; white-space: nowrap; }
+.sys-exp .sys-title { margin-bottom: 2px; }
+.sys-upg { right: 18px; bottom: 18px; width: 320px; }
 .sys-obj { font-size: var(--text-secondary); color: var(--text-primary); }
 .sys-prog { font-family: var(--font-display); font-size: var(--text-label); font-weight: var(--weight-semibold); letter-spacing: 0.08em; color: var(--panel-accent); margin-top: 2px; }
 .sys-log { left: 18px; top: 346px; width: 360px; max-height: 220px; overflow-y: auto; }
@@ -340,7 +344,8 @@ html, body {
 .mn-card[hidden] { display: none; }
 .mn-title { font-family: var(--font-display); font-size: var(--text-hero); font-weight: var(--weight-bold); letter-spacing: 0.12em; line-height: var(--line-heading); }
 .mn-sub { font-family: var(--font-display); font-size: var(--text-label); font-weight: var(--weight-semibold); letter-spacing: 0.42em; color: var(--mission-cyan); margin-top: 4px; }
-.mn-tag { margin: 14px 0 22px; font-size: var(--text-secondary); letter-spacing: 0.08em; color: var(--text-muted); }
+.mn-tag { margin: 14px 0 8px; font-size: var(--text-secondary); letter-spacing: 0.08em; color: var(--text-muted); }
+.mn-story { margin: 0 0 22px; font-size: var(--text-secondary); line-height: 1.55; color: var(--text-primary); }
 .mn-btn { display: block; width: 100%; margin-bottom: 10px; padding: 12px; border: 1px solid var(--panel-accent); border-radius: var(--panel-radius); background: var(--panel-accent); color: var(--hud-deep-space); font-family: var(--font-display); font-size: var(--text-button); font-weight: var(--weight-bold); letter-spacing: 0.1em; cursor: pointer; }
 .mn-ghost { background: transparent; color: var(--text-primary); border-color: var(--panel-border); }
 .mn-how { margin-top: 6px; padding: 12px; border: 1px solid var(--panel-border); border-radius: var(--panel-radius); background: var(--panel-bg-soft); font-size: var(--text-secondary); line-height: 1.7; color: var(--text-muted); text-align: left; }

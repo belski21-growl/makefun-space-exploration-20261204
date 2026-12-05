@@ -11,6 +11,7 @@ import { createRover } from './rover.js';
 import { createInteraction } from './interaction.js';
 import { createRobot } from './robot.js';
 import { createSystems } from './systems.js';
+import { createWorld } from './world.js';
 import { createSurvival } from './survival.js';
 import { createAudio } from './audio.js';
 
@@ -228,6 +229,13 @@ interaction.register({
   },
 });
 
+const BRIEF = {
+  M01: ['MISSION 01: FIRST FOOTPRINT', ['Collect 3 samples from nearby deposits.', 'Press F to scan for signals within 25 m.', 'Press E near a deposit to collect 1 unit.', 'Watch the mission chip for live progress.']],
+  M02: ['MISSION 02: RESOURCE SURVEY', ['Collect 3 different resource types.', 'Scan (F) to find new deposit types.', 'Each deposit gives 1 unit per collect.']],
+  M03: ['MISSION 03: THE FROST BASIN', ['Travel to Frost Basin, the pale ice region.', 'Collect 3 Ice from Frost Basin deposits.', 'Use the rover (R) for the long trip.']],
+  M04: ['MISSION 04: SIGNAL FROM BELOW', ['Reach Echo Crater, the dark crater region.', 'Scan (F) inside the crater to investigate the anomaly.']],
+  DONE: ['EXPEDITION COMPLETE', ['All four missions are done.', 'Keep exploring the frontier.']],
+};
 const TERMINAL = { x: -6, z: 18 };
 interaction.register({
   id: 'terminal',
@@ -245,13 +253,9 @@ interaction.register({
       interaction.hideBrief();
       return;
     }
-    interaction.showBrief('MISSION 01: FIRST FOOTPRINT', [
-      'Collect 3 samples from nearby deposits.',
-      'Press F to scan for signals within 25 m.',
-      'Press E near a deposit to collect 1 unit.',
-      'Watch the mission chip for live progress.',
-    ]);
-    interaction.log('M01 FIRST FOOTPRINT: briefing opened at the mission terminal.');
+    const b = BRIEF[systems.mission] || BRIEF.M01;
+    interaction.showBrief(b[0], b[1]);
+    interaction.log(systems.mission + ': briefing opened at the mission terminal.');
   },
 });
 
@@ -278,9 +282,20 @@ const systems = createSystems({
   scanGate: () => !scanHooks.tryScan || scanHooks.tryScan(),
   scanR: () => (scanHooks.scanRadius ? scanHooks.scanRadius() : 25),
   sfx: (n, a) => audio.event(n, a),
+  onAnomaly: () => world.triggerUfo(),
 });
 game.systems = systems;
 game.onUpdate((dt, time) => systems.update(dt, time));
+
+const world = createWorld({
+  scene,
+  sampleHeight,
+  addCollider: (x, z, r) => movement.addCollider(x, z, r),
+  getPlayerPos: () => astronaut.position,
+  onDiscover: (m) => interaction.log(m),
+});
+game.world = world;
+game.onUpdate((dt, time) => world.update(dt, time));
 
 const robot = createRobot({
   scene,
