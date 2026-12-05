@@ -82,6 +82,12 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
   const beamGeo = new THREE.CylinderGeometry(0.12, 0.12, 6, 8, 1, true);
   const beamOn = new THREE.MeshBasicMaterial({ color: C.missionCyan, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
   const beamOff = new THREE.MeshBasicMaterial({ color: C.textMuted, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
+  const mineMat = new THREE.MeshBasicMaterial({ color: C.missionCyan, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false });
+  const mine = new THREE.Mesh(beamGeo, mineMat);
+  mine.visible = false;
+  scene.add(mine);
+  let mineT = -1;
+  const mineA = new THREE.Vector3(), mineB = new THREE.Vector3();
 
   for (const d of deposits) {
     const type = KEY_TYPE[d.key] || 'iron';
@@ -177,6 +183,12 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
     const st = byKey[key];
     if (!st || st.charges <= 0) return false;
     st.charges -= 1;
+    const gy = sampleHeight(st.x, st.z);
+    mineA.copy(getPlayerPos()); mineA.y += 1.2;
+    mineB.set(st.x, gy + 0.8, st.z);
+    mineT = 0; mine.visible = true;
+    pulse.position.set(st.x, gy + 0.06, st.z);
+    pulse.visible = true; pulseT = 0;
     inv[st.type] += 1;
     types.add(st.type);
     renderRes();
@@ -276,6 +288,16 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
         const s = 1 + pulseT * 49;
         pulse.scale.set(s, s, 1);
         pulseMat.opacity = 0.75 * (1 - pulseT);
+      }
+    }
+    if (mineT >= 0) {
+      mineT += dt / 2.5;
+      if (mineT >= 1) { mine.visible = false; mineT = -1; }
+      else {
+        mine.position.lerpVectors(mineA, mineB, 0.5);
+        mine.lookAt(mineB);
+        mine.rotateX(Math.PI / 2);
+        mine.scale.set(1, mineA.distanceTo(mineB) / 6, 1);
       }
     }
     if (markLeft > 0) {

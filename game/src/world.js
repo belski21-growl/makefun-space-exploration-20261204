@@ -18,7 +18,7 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
     pale: std(C.bandPale, 0.85, 0), dark: std(C.darkRock, 0.95, 0), basalt: std(C.basalt, 0.9, 0),
     ice: std(C.iceWhite, 0.35, 0.05), iceBlue: std(C.icePale, 0.3, 0.05), vein: lamp(C.missionCyan, 2.4),
     tan: std(C.dogeTan, 0.8, 0), cream: std(C.dogeCream, 0.8, 0), green: std(C.pepeGreen, 0.7, 0),
-    blue: std(0x3a6fd8, 0.7, 0), brown: std(0x6b4a2f, 0.8, 0), silver: std(C.ufoSilver, 0.25, 0.9),
+    brown: std(0x6b4a2f, 0.8, 0), silver: std(C.ufoSilver, 0.25, 0.9),
     glass: basic(C.frozenCyan, 0.22), beam: basic(C.missionCyan, 0.16), eye: std(0x14100c, 0.4, 0),
   };
   const group = new THREE.Group();
@@ -48,36 +48,18 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   bandedWall(185, -140, 27, 12, -0.3);
   bandedWall(150, -180, 21, 9, 1.2);
 
-  // FROST (F1-F4): ice spikes + crack polygons + frozen boulders.
-  for (const [x, z, h] of [[-170, 95, 4.2], [-146, 122, 3.4], [-166, 124, 5.0], [-140, 96, 3.8], [-176, 108, 4.6], [-152, 132, 3.2]]) {
-    const g = new THREE.Group();
-    g.add(cyl(0.06, 1.3, h, M.ice, 0, h / 2, 0, 8));
-    g.add(cyl(0.05, 0.9, h * 0.6, M.iceBlue, 1.6, h * 0.3, 0.8, 8));
-    ground(g, x, z);
-    collide(x, z, 1.6);
+  // FROST: ice sheets between red rocks + frozen lake + layered red walls.
+  for (const [x, z, r] of [[-170, 95, 5], [-146, 122, 4], [-166, 124, 6], [-140, 96, 4.5], [-176, 108, 5.5], [-152, 132, 4]]) {
+    const s = mesh(new THREE.CircleGeometry(r, 20), M.ice, 0, 0.06, 0);
+    s.rotation.x = -Math.PI / 2;
+    ground(s, x, z);
   }
-  for (const [x, z, rot] of [[-160, 100, 0.3], [-148, 116, 1.1], [-168, 118, 2.0], [-156, 128, 0.8]]) {
-    const g = new THREE.Group();
-    g.add(box(7, 0.08, 0.5, M.dark, 0, 0.05, 0));
-    g.add(box(0.5, 0.08, 5, M.dark, 0, 0.05, 0));
-    g.rotation.y = rot;
-    ground(g, x, z);
-  }
-  for (const [x, z, r] of [[-162, 92, 1.4], [-144, 108, 1.1], [-170, 128, 1.6], [-138, 116, 1.2]]) {
-    const s = sph(r, M.iceBlue, 0, r * 0.45, 0);
-    s.scale.y = 0.7;
-    ground(new THREE.Group().add(s), x, z);
-  }
-  // Landmark: THE WHITE SWIRL, spiral of ice blocks (F4 layered ice-dust stack).
-  const swirl = new THREE.Group();
-  for (let i = 0; i < 8; i++) {
-    const a = i * 0.9, r = 3 + i * 0.9;
-    const b = box(2.4 - i * 0.15, 1.6 + i * 0.25, 1.2, i % 2 ? M.ice : M.iceBlue, Math.cos(a) * r, 0.8 + i * 0.12, Math.sin(a) * r);
-    b.rotation.y = -a;
-    swirl.add(b);
-  }
-  ground(swirl, -158, 108);
-  collide(-158, 108, 9);
+  const lake = mesh(new THREE.CircleGeometry(9, 28), M.iceBlue, 0, 0.08, 0);
+  lake.rotation.x = -Math.PI / 2;
+  ground(lake, -146, 112);
+  collide(-146, 112, 9);
+  bandedWall(-188, 138, 22, 9, 0.9);
+  bandedWall(-128, 138, 20, 8, -0.5);
 
   // CRATER (K1-K3): dark rim bands + glowing mineral veins + Anomaly Spire.
   for (const [x, z, rot] of [[-95, -150, 0.5], [-70, -240, 1.4], [20, -260, 2.2], [35, -160, -0.6]]) {
@@ -106,58 +88,56 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   ground(spire, -30, -196);
   collide(-30, -196, 4.5);
 
-  // DOGE (E1): sitting Shiba, crossed front paws, sideways glance, glass helmet.
+  // DOGE (E1): BUFF DOGE, standing swole Shiba, glass helmet.
   const doge = new THREE.Group();
-  const body = sph(0.55, M.tan, 0, 0.38, 0);
-  body.scale.set(1, 0.75, 1.25);
-  doge.add(body);
-  const chest = sph(0.4, M.cream, 0, 0.34, 0.3);
-  chest.scale.set(1, 0.9, 0.7);
+  doge.add(cyl(0.16, 0.18, 0.55, M.tan, -0.22, 0.28, 0, 8));
+  doge.add(cyl(0.16, 0.18, 0.55, M.tan, 0.22, 0.28, 0, 8));
+  const chest = sph(0.62, M.tan, 0, 1.05, 0);
+  chest.scale.set(1.25, 1, 0.8);
   doge.add(chest);
-  const head = new THREE.Group();
-  head.position.set(0, 0.82, 0.5);
-  head.rotation.y = 0.7;
-  head.add(sph(0.32, M.tan, 0, 0, 0));
-  head.add(sph(0.14, M.cream, 0, -0.06, 0.26));
-  head.add(sph(0.05, M.eye, 0, 0.02, 0.3));
-  head.add(mesh(new THREE.ConeGeometry(0.09, 0.22, 6), M.tan, -0.16, 0.3, 0));
-  head.add(mesh(new THREE.ConeGeometry(0.09, 0.22, 6), M.tan, 0.16, 0.3, 0));
-  head.add(sph(0.055, M.eye, -0.12, 0.08, 0.26));
-  head.add(sph(0.055, M.eye, 0.12, 0.08, 0.26));
-  doge.add(head);
-  const pawL = cyl(0.07, 0.07, 0.5, M.cream, -0.14, 0.08, 0.62, 6);
-  pawL.rotation.set(Math.PI / 2, 0, 0.5);
-  const pawR = cyl(0.07, 0.07, 0.5, M.cream, 0.14, 0.08, 0.62, 6);
-  pawR.rotation.set(Math.PI / 2, 0, -0.5);
-  doge.add(pawL, pawR);
-  doge.add(mesh(new THREE.TorusGeometry(0.2, 0.07, 8, 14), M.tan, 0, 0.3, -0.62));
-  const helm = sph(0.52, M.glass, 0, 0.82, 0.5);
+  const belly = sph(0.45, M.cream, 0, 0.95, 0.32);
+  belly.scale.set(1, 1.05, 0.6);
+  doge.add(belly);
+  for (const s of [-1, 1]) {
+    doge.add(sph(0.34, M.tan, s * 0.82, 1.28, 0));
+    doge.add(cyl(0.17, 0.19, 0.62, M.tan, s * 0.84, 0.72, 0.05, 8));
+    doge.add(sph(0.2, M.cream, s * 0.84, 0.38, 0.08));
+  }
+  const dHead = new THREE.Group();
+  dHead.position.set(0, 1.78, 0.05);
+  dHead.add(sph(0.3, M.tan, 0, 0, 0));
+  dHead.add(sph(0.13, M.cream, 0, -0.06, 0.24));
+  dHead.add(mesh(new THREE.ConeGeometry(0.08, 0.2, 6), M.tan, -0.15, 0.28, 0));
+  dHead.add(mesh(new THREE.ConeGeometry(0.08, 0.2, 6), M.tan, 0.15, 0.28, 0));
+  dHead.add(sph(0.05, M.eye, -0.11, 0.07, 0.24));
+  dHead.add(sph(0.05, M.eye, 0.11, 0.07, 0.24));
+  doge.add(dHead);
+  const helm = sph(0.44, M.glass, 0, 1.78, 0.05);
   helm.castShadow = false;
   doge.add(helm);
-  doge.rotation.y = -0.9;
-  doge.scale.set(1.3, 1.3, 1.3);
+  doge.rotation.y = -2.35;
   ground(doge, -138, 100);
   collide(-138, 100, 1.4);
 
-  // PEPE (E2): relaxed original, green, big white eyes, brown smile, blue shirt.
+  // PEPE (E2): ALIEN PEPE, huge bulging eyes, wide flat mouth, two antennae.
   const pepe = new THREE.Group();
   pepe.add(cyl(1.2, 1.4, 0.5, M.basalt, 0, 0.25, 0, 12));
   const pBody = sph(0.4, M.green, 0, 0.85, 0);
   pBody.scale.set(1, 1.25, 0.85);
   pepe.add(pBody);
-  pepe.add(box(0.72, 0.34, 0.5, M.blue, 0, 0.85, 0));
   pepe.add(sph(0.34, M.green, 0, 1.42, 0));
-  pepe.add(sph(0.13, std(C.textWhite, 0.5, 0), -0.13, 1.56, 0.24));
-  pepe.add(sph(0.13, std(C.textWhite, 0.5, 0), 0.13, 1.56, 0.24));
-  pepe.add(sph(0.06, M.eye, -0.1, 1.56, 0.35));
-  pepe.add(sph(0.06, M.eye, 0.16, 1.56, 0.35));
-  const smile = mesh(new THREE.TorusGeometry(0.2, 0.045, 8, 16, Math.PI), M.brown, 0, 1.32, 0.28);
-  smile.rotation.z = Math.PI;
-  smile.rotation.x = -0.2;
-  pepe.add(smile);
-  pepe.add(cyl(0.02, 0.02, 0.5, M.silver, 0.2, 1.85, 0, 6));
-  pepe.add(sph(0.05, M.vein, 0.2, 2.12, 0));
-  pepe.rotation.y = 0.5;
+  pepe.add(sph(0.19, std(C.textWhite, 0.5, 0), -0.14, 1.6, 0.22));
+  pepe.add(sph(0.19, std(C.textWhite, 0.5, 0), 0.14, 1.6, 0.22));
+  pepe.add(sph(0.08, M.eye, -0.13, 1.65, 0.37));
+  pepe.add(sph(0.08, M.eye, 0.13, 1.65, 0.37));
+  pepe.add(box(0.52, 0.09, 0.06, M.brown, 0, 1.3, 0.3));
+  for (const s of [-1, 1]) {
+    const an = cyl(0.02, 0.02, 0.55, M.silver, s * 0.14, 1.95, 0, 6);
+    an.rotation.z = -s * 0.35;
+    pepe.add(an);
+    pepe.add(sph(0.06, M.vein, s * 0.24, 2.21, 0));
+  }
+  pepe.rotation.y = -0.8;
   ground(pepe, 132, -118);
   collide(132, -118, 1.6);
 
@@ -180,10 +160,10 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   scene.add(ufo);
 
   const spots = [
-    { x: -138, z: 100, r: 7, id: 'doge', text: 'HIDDEN DISCOVERY: Alien Doge in a glass helmet, watching you from the ice.' },
-    { x: 132, z: -118, r: 7, id: 'pepe', text: 'HIDDEN DISCOVERY: Alien Pepe, relaxing on a canyon rock. Feels good, man.' },
+    { x: -138, z: 100, r: 7, id: 'doge', text: 'HIDDEN DISCOVERY: Buff Doge in a glass helmet. Swole Shiba, standing tall.' },
+    { x: 132, z: -118, r: 7, id: 'pepe', text: 'HIDDEN DISCOVERY: Alien Pepe, two antennae, huge eyes. Feels good, man.' },
     { x: -30, z: -196, r: 12, id: 'spire', text: 'Landmark: The Anomaly Spire. Dark stone, glowing seams. The signal came from here.' },
-    { x: -158, z: 108, r: 12, id: 'swirl', text: 'Landmark: The White Swirl. Ice blocks spiral out of the frost like a frozen wave.' },
+    { x: -146, z: 112, r: 12, id: 'lake', text: 'Landmark: The Frozen Lake. A flat white sheet of ice in the basin heart.' },
     { x: 150, z: -140, r: 20, id: 'wall', text: 'Landmark: The Layer-Cake Wall. Banded stone stacked like a cake, older than the expedition.' },
   ];
   const found = {};

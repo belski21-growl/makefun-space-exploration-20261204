@@ -50,7 +50,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const HORIZON = new THREE.Color(0xd39a78);
+const HORIZON = new THREE.Color(0x180b08);
 scene.fog = new THREE.Fog(HORIZON.getHex(), 170, 560);
 
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.4, 2600);
@@ -61,9 +61,9 @@ function buildSky() {
   const geo = new THREE.SphereGeometry(1800, 40, 24);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const zenith = new THREE.Color(0x361a15);
-  const mid = new THREE.Color(0x8a4531);
-  const horizon = new THREE.Color(0xd9a184);
+  const zenith = new THREE.Color(0x000000);
+  const mid = new THREE.Color(0x140604);
+  const horizon = new THREE.Color(0x2a0d08);
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i) / 1800;
@@ -87,7 +87,8 @@ function buildSky() {
   mesh.frustumCulled = false;
   return mesh;
 }
-scene.add(buildSky());
+function skyBits(){const g=new THREE.Group(),n=900,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const y=1-(i/n)*1.05,r=Math.sqrt(1-y*y),t=i*2.39996,b=.4+.6*Math.sin(i*78.233)**2;p[i*3]=1750*r*Math.cos(t);p[i*3+1]=1750*y;p[i*3+2]=1750*r*Math.sin(t);c[i*3]=c[i*3+1]=c[i*3+2]=b;}const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.BufferAttribute(p,3));s.setAttribute('color',new THREE.BufferAttribute(c,3));g.add(new THREE.Points(s,new THREE.PointsMaterial({size:2,sizeAttenuation:0,vertexColors:1,fog:0})));const pl=new THREE.Group(),d=new THREE.Mesh(new THREE.CircleGeometry(45,40),new THREE.MeshBasicMaterial({color:0x8fb4c7,fog:0}));pl.add(d);const rg=new THREE.Mesh(new THREE.RingGeometry(58,88,40),new THREE.MeshBasicMaterial({color:0xcbb98a,fog:0}));rg.rotation.set(-.6,.35,0);pl.add(rg);pl.position.set(1397,174,873);pl.lookAt(0,1.2,0);g.add(pl);return g;}
+scene.add(buildSky(),skyBits());
 
 const sun = new THREE.DirectionalLight(0xffe7bd, 3.8);
 sun.position.set(210, 130, 110);

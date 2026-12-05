@@ -96,7 +96,7 @@ function regionColour(wx, wz, h, slope) {
   const w = regionWeights(wx, wz);
   const ARES_BASE = new THREE.Color(C.marsRust);
   const CANYON_BASE = new THREE.Color(C.deepTerracotta);
-  const FROST_BASE = new THREE.Color(C.warmDust).lerp(new THREE.Color(C.frozenCyan), 0.4);
+  const FROST_BASE = new THREE.Color(C.warmDust).lerp(new THREE.Color(C.frozenCyan), 0.8);
   const CRATER_BASE = new THREE.Color(C.basalt);
   const r = new THREE.Color(0, 0, 0);
   r.r = ARES_BASE.r * w.ares + CANYON_BASE.r * w.canyon + FROST_BASE.r * w.frost + CRATER_BASE.r * w.crater;
