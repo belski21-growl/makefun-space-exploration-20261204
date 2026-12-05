@@ -1,4 +1,4 @@
-// Systems 9-11: scanner (F), resources, HUD, Discovery Log (L), missions.
+// Systems 9-11: scanner, resources, HUD, log, missions.
 import * as THREE from '../vendor/three.module.min.js';
 import { C, REGIONS } from './palette.js';
 import { compass } from './robot.js';
@@ -88,6 +88,9 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
   scene.add(mine);
   let mineT = -1;
   const mineA = new THREE.Vector3(), mineB = new THREE.Vector3();
+  const pGeo = new THREE.TetrahedronGeometry(0.22);
+  const parts = [];
+  for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(pGeo, mineMat); q.visible = false; scene.add(q); parts.push(q); }
 
   for (const d of deposits) {
     const type = KEY_TYPE[d.key] || 'iron';
@@ -292,12 +295,13 @@ export function createSystems({ scene, sampleHeight, regionAt, interaction, getP
     }
     if (mineT >= 0) {
       mineT += dt / 2.5;
-      if (mineT >= 1) { mine.visible = false; mineT = -1; }
+      if (mineT >= 1) { mine.visible = false; mineT = -1; for (const q of parts) q.visible = false; }
       else {
         mine.position.lerpVectors(mineA, mineB, 0.5);
         mine.lookAt(mineB);
         mine.rotateX(Math.PI / 2);
         mine.scale.set(1, mineA.distanceTo(mineB) / 6, 1);
+        parts.forEach((q, i) => { const a = i * 1.05; q.position.set(mineB.x + Math.cos(a) * mineT * 2.0, mineB.y + mineT * 2.2, mineB.z + Math.sin(a) * mineT * 2.0); q.visible = true; });
       }
     }
     if (markLeft > 0) {

@@ -1,4 +1,3 @@
-// ECHOES OF NYX: MARS FRONTIER
 import * as THREE from '../vendor/three.module.min.js';
 
 const WALK_SPEED = 3.2;

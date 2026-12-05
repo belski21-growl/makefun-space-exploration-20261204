@@ -1,7 +1,4 @@
-/* ECHOES OF NYX: MARS FRONTIER
-   Design tokens from the master prompt sections 9, 10 and 11.
-   Fonts: Rajdhani and Inter are named first and fall back to Arial, which is
-   the only family available on this machine. Nothing is loaded from the network. */
+/* ECHOES OF NYX: HUD + layout. Fonts fall back to Arial; no network. */
 
 :root {
   /* Palette, section 9 */

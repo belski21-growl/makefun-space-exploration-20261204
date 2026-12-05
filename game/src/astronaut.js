@@ -1,4 +1,3 @@
-// ECHOES OF NYX: MARS FRONTIER
 import * as THREE from '../vendor/three.module.min.js';
 import { C } from './palette.js';
 

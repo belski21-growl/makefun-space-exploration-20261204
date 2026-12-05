@@ -1,5 +1,4 @@
-// ECHOES OF NYX: MARS FRONTIER
-// System 15: procedural audio, WebAudio only, no audio files, no copyrighted SFX.
+// System 15: procedural WebAudio, no audio files.
 export function createAudio(log) {
   const say = typeof log === 'function' ? log : () => {};
   let ctx = null, master = null, windG = null, windF = null, engOsc = null, engG = null, musG = null;

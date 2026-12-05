@@ -1,4 +1,4 @@
-// Shared colour and geometry constants for ECHOES OF NYX.
+// Shared colour + geometry constants.
 export const C = {
   marsRust: 0xa64f35,
   deepTerracotta: 0x7e382b,
