@@ -1,12 +1,13 @@
 // System 15: procedural WebAudio, no audio files.
 export function createAudio(log) {
   const say = typeof log === 'function' ? log : () => {};
-  let ctx = null, master = null, windG = null, windF = null, engOsc = null, engG = null, musG = null;
+  let ctx = null, master = null, windG = null, windF = null, engOsc = null, engG = null, musG = null, pad = null, mel = null, mStep = -1;
+  const CH = [[110, 164.81, 220], [87.31, 110, 130.81], [130.81, 164.81, 196], [98, 123.47, 146.83]], MEL = [440, 523.25, 659.25, 587.33, 523.25, 440, 392, 329.63];
   let muted = false, on = false, stepAcc = 0, stepAlt = false, evCount = 0, steps = 0;
   const ui = document.getElementById('ui');
   const chip = document.createElement('div');
   chip.id = 'audio-chip';
-  chip.style.cssText = 'position:fixed;right:14px;bottom:52px;z-index:20;background:rgba(16,25,35,.9);border:1px solid #344b5c;border-radius:8px;color:#4dd9e8;font:600 11px Rajdhani,Arial,sans-serif;letter-spacing:.12em;padding:5px 9px;cursor:pointer';
+  chip.style.cssText = 'position:fixed;right:14px;top:288px;z-index:20;background:rgba(16,25,35,.9);border:1px solid #344b5c;border-radius:8px;color:#4dd9e8;font:600 11px Rajdhani,Arial,sans-serif;letter-spacing:.12em;padding:5px 9px;cursor:pointer';
   chip.textContent = 'AUDIO ON [M]';
   chip.onclick = () => toggle();
   if (ui) ui.appendChild(chip); else document.body.appendChild(chip);
@@ -51,10 +52,13 @@ export function createAudio(log) {
       const engF = ctx.createBiquadFilter(); engF.type = 'lowpass'; engF.frequency.value = 260;
       engG = ctx.createGain(); engG.gain.value = 0;
       engOsc.connect(engF); engF.connect(engG); engG.connect(master); engOsc.start();
-      musG = ctx.createGain(); musG.gain.value = 0.05;
+      musG = ctx.createGain(); musG.gain.value = 0.09;
       const mF = ctx.createBiquadFilter(); mF.type = 'lowpass'; mF.frequency.value = 600;
-      for (const f of [110, 164.81, 220]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(mF); o.start(); }
+      pad = [];
+      for (const f of [110, 164.81, 220]) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(mF); o.start(); pad.push(o); }
       mF.connect(musG); musG.connect(master);
+      mel = ctx.createOscillator(); mel.type = 'sine'; mel.frequency.value = 440;
+      const mg = ctx.createGain(); mg.gain.value = 0.05; mel.connect(mg); mg.connect(master); mel.start();
       const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
       const lg = ctx.createGain(); lg.gain.value = 0.025;
       lfo.connect(lg); lg.connect(musG.gain); lfo.start();
@@ -93,12 +97,14 @@ export function createAudio(log) {
   function update(dt, speed, driving, storm) {
     if (!ctx) return;
     const t = ctx.currentTime, a = Math.abs(speed);
+    const st = Math.floor(t / 2.4) % 8;
+    if (st !== mStep) { mStep = st; const c = CH[st >> 1]; pad.forEach((o, i) => o.frequency.setTargetAtTime(c[i], t, 0.4)); mel.frequency.setTargetAtTime(MEL[st], t, 0.3); }
     if (driving) {
       engG.gain.setTargetAtTime(a > 0.3 ? Math.min(0.16, 0.03 + a * 0.009) : 0.02, t, 0.1);
       engOsc.frequency.setTargetAtTime(42 + a * 5.5, t, 0.1);
     } else engG.gain.setTargetAtTime(0, t, 0.15);
-    windG.gain.setTargetAtTime(storm ? 0.13 : 0.035, t, 0.5);
-    windF.frequency.setTargetAtTime(storm ? 900 : 320, t, 0.5);
+    windG.gain.setTargetAtTime((storm ? 0.11 : 0.045) + 0.025 * Math.sin(t * 0.45), t, 0.5);
+    windF.frequency.setTargetAtTime((storm ? 850 : 300) + 120 * Math.sin(t * 0.23 + 1), t, 0.5);
     if (!driving && speed > 0.5) {
       stepAcc += speed * dt;
       const stride = speed > 5 ? 0.95 : 0.7;

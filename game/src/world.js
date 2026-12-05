@@ -1,5 +1,4 @@
 // Region landmarks, props, easter eggs, UFO event.
-// Refs: REFERENCES.md (canyon C, frost F, crater K, memes E).
 import * as THREE from '../vendor/three.module.min.js';
 import { C } from './palette.js';
 
@@ -27,7 +26,6 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   const collide = (x, z, r) => { if (addCollider) addCollider(x, z, r); };
   function ground(g, x, z) { g.position.set(x, sampleHeight(x, z), z); group.add(g); return g; }
 
-  // CANYON: banded walls + spur + debris fan.
   function bandedWall(x, z, w, h, rot) {
     const g = new THREE.Group();
     const cols = [M.rust, M.dust, M.pale, M.terra];
@@ -48,7 +46,6 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   bandedWall(185, -140, 27, 12, -0.3);
   bandedWall(150, -180, 21, 9, 1.2);
 
-  // FROST: ice sheets + frozen lake + red walls.
   for (const [x, z, r] of [[-170, 95, 5], [-146, 122, 4], [-166, 124, 6], [-140, 96, 4.5], [-176, 108, 5.5], [-152, 132, 4]]) {
     const s = mesh(new THREE.CircleGeometry(r, 20), M.ice, 0, 0.06, 0);
     s.rotation.x = -Math.PI / 2;
@@ -61,7 +58,6 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   bandedWall(-188, 138, 22, 9, 0.9);
   bandedWall(-128, 138, 20, 8, -0.5);
 
-  // CRATER: dark rim + glowing veins + Anomaly Spire.
   for (const [x, z, rot] of [[-95, -150, 0.5], [-70, -240, 1.4], [20, -260, 2.2], [35, -160, -0.6]]) {
     const g = new THREE.Group();
     g.add(box(12, 2.2, 1.6, M.dark, 0, 1.1, 0));
@@ -88,7 +84,6 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   ground(spire, -30, -196);
   collide(-30, -196, 4.5);
 
-  // DOGE: BUFF DOGE, swole Shiba, glass helmet.
   const doge = new THREE.Group();
   doge.add(cyl(0.16, 0.18, 0.55, M.tan, -0.22, 0.28, 0, 8));
   doge.add(cyl(0.16, 0.18, 0.55, M.tan, 0.22, 0.28, 0, 8));
@@ -119,7 +114,6 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   ground(doge, -138, 100);
   collide(-138, 100, 1.4);
 
-  // PEPE: ALIEN PEPE, huge eyes, wide mouth, two antennae.
   const pepe = new THREE.Group();
   pepe.add(cyl(1.2, 1.4, 0.5, M.basalt, 0, 0.25, 0, 12));
   const pBody = sph(0.4, M.green, 0, 0.85, 0);
@@ -141,7 +135,6 @@ export function createWorld({ scene, sampleHeight, addCollider, getPlayerPos, on
   ground(pepe, 132, -118);
   collide(132, -118, 1.6);
 
-  // UFO: Adamski disc, dome, light band, beam. Hidden until triggered.
   const ufo = new THREE.Group();
   ufo.add(cyl(3.2, 2.2, 0.8, M.silver, 0, 0, 0, 24));
   const dome = sph(1.4, M.glass, 0, 0.4, 0);

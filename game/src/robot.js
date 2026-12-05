@@ -148,9 +148,9 @@ export function createRobot({ scene, sampleHeight, resolveCircle, getPlayerPos, 
 
   const chip = document.createElement('div');
   chip.id = 'robot-chip';
-  chip.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:20;'
+  chip.style.cssText = 'position:fixed;right:14px;top:314px;z-index:20;'
     + 'background:rgba(16,25,35,0.90);border:1px solid #344B5C;border-radius:8px;'
-    + 'padding:7px 10px;font-family:Rajdhani,Arial,sans-serif;font-size:12px;font-weight:600;'
+    + 'padding:5px 8px;font-family:Rajdhani,Arial,sans-serif;font-size:12px;font-weight:600;'
     + 'letter-spacing:0.08em;color:#F4F7FA;pointer-events:none;';
   const ui = document.getElementById('ui');
   if (ui) ui.appendChild(chip);

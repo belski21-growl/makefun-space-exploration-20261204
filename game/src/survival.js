@@ -41,8 +41,8 @@ export function createSurvival(o) {
   const upgL2 = el('div', 'sys-line', upg, '');
   el('div', 'sys-line dim', upg, 'Press 1 or 2 to buy. U to close.');
   function renderUpg() {
-    upgL1.textContent = '1 Scanner Mk2 (3 Titanium): scan 25 m to 40 m. ' + (upScan ? 'OWNED' : 'NOT OWNED');
-    upgL2.textContent = '2 Suit Mk2 (3 Iron): oxygen drains 30% slower. ' + (upSuit ? 'OWNED' : 'NOT OWNED');
+    upgL1.textContent = '1 Scanner Mk2 (3 Titanium): scan 25-40 m. ' + (upScan ? 'OWNED' : 'NOT OWNED');
+    upgL2.textContent = '2 Suit Mk2 (3 Iron): oxygen -30% drain. ' + (upSuit ? 'OWNED' : 'NOT OWNED');
   }
   function buyUpg(n) {
     if (n === 1 && !upScan && inv.titanium >= 3) { inv.titanium -= 3; upScan = 1; say('Scanner Mk2 installed. Scan range is now 40 m.'); }
