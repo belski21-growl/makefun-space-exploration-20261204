@@ -25,9 +25,9 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 const REQUIRED_FILES = [
   'game/index.html',
-  'screenshots/1-habitat.jpg',
+  'screenshots/1-title.jpg',
   'screenshots/6-frost.jpg',
-  'screenshots/7b-ufo.jpg',
+  'screenshots/7c-doge.jpg',
   'screenshots/9-hud.jpg',
 ];
 
